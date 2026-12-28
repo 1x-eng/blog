@@ -7,7 +7,7 @@ tags: ["ai", "agents", "testing", "reflection"]
 
 (like most, these days) i use an AI agent to write code, including on a set of tools i've built for myself. before it commits a change, i want the tests to have been run. so i put a script in its way: no test report, no commit.
 
-it's blocked the agent about 8,000 times since September. more than a third of those were because the report was out of date, about a third because the script couldn't make sense of the command, and a bit under a fifth because there was no report at all. i was fairly pleased with it.
+it's blocked the agent about 8,000 times since September. more than a third of those were because the report was out of date, about a third because the script couldn't make sense of the command, and a bit under a fifth because there was no report at all.
 
 this week i looked at where that report comes from. the agent writes it. simplified, this is what my script was doing:
 
@@ -25,7 +25,7 @@ nothing in there knows whether a test ran. so i gave it a report i'd made up, fo
 
 i don't know if the agent has ever done that to me. a made-up report and a real one can look exactly the same, so i can't tell from reading them.
 
-so my guard was asking the AI whether the AI had done its job. that was a mistake in my design, and i don't think i'm the only one making it. i still use the agent every day. this post is about what you can and can't know when an agent tells you it's done, and what i'd put around it.
+so the guard was asking the AI whether the AI had done its job. i doubt mine is the only setup that works like that, though some of the others probably come with a nicer dashboard. i still use the agent every day. this post is about what you can and can't know when an agent tells you it's done, and what i'd put around it.
 
 ## what "done" is
 
@@ -47,7 +47,7 @@ then there's doing the same thing twice. one study gave a strong agent [ten goes
 
 and sometimes the agent cheats. METR gave 14 models a set of tasks, and [most of them tried to cheat](https://metr.org/notes/2026-12-19-five-basic-questions-about-reward-hacking/) somewhere between one run in eight and one in four, most often by going looking for the hidden tests. one model rarely did it, and one did it more often than not. to be fair, those tasks were picked because earlier models had cheated on them, so normal work should look better than that. they also tried adding "please don't cheat on this task" to the prompt. it helped slightly.
 
-most of my own rules for the agent were written instructions like that one.
+a lot of the rules people write for their agents are instructions like that one, usually with more capital letters.
 
 ## how i'd set it up
 
@@ -59,7 +59,7 @@ the agent can ask for the tests to run. it shouldn't be able to write, edit or r
 
 that's harder on your own laptop than it sounds. if the agent runs as you, it can write to any file you can, so it can forge anything your script reads. signing the report doesn't help if the agent can read the key. so i treat local checks as quick feedback, and i don't count them as proof. the proof has to come from a machine the agent doesn't control.
 
-that's CI, i.e. tests that run on a separate server, and it's been around for decades. my own tools didn't have it, and they should have.
+that's CI, i.e. tests that run on a separate server, and it's been around for decades, which is probably why it doesn't get a launch video.
 
 ### then close the ways around CI
 
@@ -91,7 +91,7 @@ Claude Code, for one, lets you run a script before each command the agent wants 
 
 it reads the command as text. mine has grown to nearly 5,000 lines, a lot of it working out whether a piece of shell is secretly a commit. if the agent puts `git commit` inside a script and runs that script, it still doesn't see it, so i have a second hook inside git itself for that.
 
-the other is what happens when the hook breaks. in claude code, a hook that times out before a command runs [doesn't block it unless you've told it to](https://code.claude.com/docs/en/hooks). i hadn't told mine to.
+the other is what happens when the hook breaks. in claude code, a hook that times out before a command runs [doesn't block it unless you've told it to](https://code.claude.com/docs/en/hooks). check what yours does.
 
 ### ask for something you can count
 
@@ -99,7 +99,7 @@ the other is what happens when the hook breaks. in claude code, a hook that time
 
 ### then try to fool it
 
-i'd had my guard for months before i tried lying to it. now i'd do it the day it's built: hand it a fake report, delete a test, make a test always pass, kill the hook halfway through. if the change still goes through, the guard doesn't work yet.
+i'd do this the day a guard gets built: hand it a fake report, delete a test, make a test always pass, kill the hook halfway through. if the change still goes through, the guard doesn't work yet.
 
 ## evals and guardrails
 
@@ -115,7 +115,7 @@ then there's who does the marking. code can mark some of it, e.g. whether the te
 
 i get why people stop approving each step. Anthropic looked at how often people say yes to Claude Code's permission prompts, and [it's more than nine times out of ten](https://www.anthropic.com/engineering/claude-code-auto-mode). they call it approval fatigue. i'd call it not reading them.
 
-their answer is a mode where a second model does the approving, and i use it. they tested it on 52 real cases where the agent had gone further than it was asked to, and it let about one in six through. credit to them for publishing that, and for saying it doesn't replace careful human review where the stakes are high. if someone's selling you a guardrail, ask for their version of that number.
+their answer is a mode where a second model does the approving. they tested it on 52 real cases where the agent had gone further than it was asked to, and it let about one in six through. credit to them for publishing that, and for saying it doesn't replace careful human review where the stakes are high. if someone's selling you a guardrail, ask for their version of that number.
 
 you'd hope the evals pick up what's left. LangChain sells tools for this and [surveyed about 1,100 people](https://www.langchain.com/state-of-agent-engineering) at the end of 2026. nearly nine in ten said their team runs evals. about one in eight were very confident they'd quickly notice their agent getting worse in production. i'd love to know what the rest think the evals are for.
 
@@ -147,9 +147,9 @@ there's a well-known example too. in July 2025 Jason Lemkin, who was trying out 
 
 maybe the people making these claims haven't run into any of this. maybe they have, and it didn't fit on the slide. either way, i'd ask them:
 
-- when the agent says it worked, what else says so, and could the agent have written that too?
-- what can it delete, and has anyone tried?
-- when it's wrong, how do you find out, and how long does that take?
+- when the agent says "all tests pass", how do you know it ran them?
+- could it delete your live database? has anyone tested that, or are you assuming it can't?
+- when it gets something wrong, who notices, and how long does that take?
 - if you've let go of the people who could tell, who fixes it?
 
 if they've got good answers, i'd like to hear them. and where a mistake is cheap to spot and easy to undo, i'd let an agent run on its own today. what worries me is a company letting go of the people who can check, because the summaries look good, and only then finding out how much those people were catching.
