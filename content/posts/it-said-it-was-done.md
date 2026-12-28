@@ -7,7 +7,7 @@ tags: ["ai", "agents", "testing", "reflection"]
 
 (like most, these days) i use an AI agent to write code, including on a set of tools i've built for myself. before it commits a change, i want the tests to have been run. so i put a script in its way: no test report, no commit.
 
-it's blocked the agent about 2,000 times since September, a bit over half of those because there was no report at all, and most of the rest because the report was out of date or the script couldn't make sense of the command. i was fairly pleased with it.
+it's blocked the agent about 8,000 times since September. more than a third of those were because the report was out of date, about a third because the script couldn't make sense of the command, and a bit under a fifth because there was no report at all. i was fairly pleased with it.
 
 this week i looked at where that report comes from. the agent writes it. simplified, this is what my script was doing:
 
